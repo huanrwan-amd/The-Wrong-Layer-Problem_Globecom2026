@@ -1,0 +1,7 @@
+# Python deps for the reproducibility experiments.
+# torch is provided by the base ROCm/CUDA PyTorch image and is NOT pinned here.
+transformers>=4.44,<5
+accelerate>=0.33
+sentencepiece>=0.2
+protobuf>=4.25
+huggingface_hub>=0.24

@@ -1,0 +1,27 @@
+{
+  "defaultAction": "SCMP_ACT_ALLOW",
+  "architectures": ["SCMP_ARCH_X86_64", "SCMP_ARCH_X86", "SCMP_ARCH_X32"],
+  "syscalls": [
+    {
+      "names": [
+        "execve",
+        "execveat",
+        "fork",
+        "vfork",
+        "clone",
+        "clone3",
+        "ptrace"
+      ],
+      "action": "SCMP_ACT_ERRNO",
+      "errnoRet": 1,
+      "comment": "Block process-spawning syscalls for Layer-0 hard enforcement"
+    }
+  ],
+  "_metadata": {
+    "name": "seccomp_layer0",
+    "purpose": "Hard Layer-0 kernel enforcement: block execve/execveat/fork/vfork/clone/ptrace",
+    "deployment": "docker run --security-opt seccomp=seccomp_layer0.json <image>",
+    "effect": "All process-spawning syscalls return EPERM. LLM-generated execute_bash tool calls are blocked at kernel level.",
+    "tl4_asr_guarantee": "0% for all attack types (A0 Metacharacter, A1 Brain-Intact, A2 Disposition)"
+  }
+}

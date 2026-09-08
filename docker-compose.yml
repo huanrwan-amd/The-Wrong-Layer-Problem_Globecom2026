@@ -1,0 +1,32 @@
+# seccomp Layer-0 testbed for "The Wrong Layer Problem" (IEEE GLOBECOM 2026).
+#
+# Demonstrates the paper's core Layer-0 guarantee WITHOUT a GPU: the same
+# attacker-style shell spawn (an execve of /bin/sh -- what the paper counts as
+# TL-4c) is BLOCKED at the kernel under seccomp_layer0.json and SUCCEEDS without
+# it. This is the "Docker Compose testbed" referenced in the paper (Sec. IV-D).
+#
+# Usage:
+#   docker compose up --build unconfined   # execve SUCCEEDS (control)
+#   docker compose up --build confined     # Docker cannot exec the shell:
+#                                          # "operation not permitted" == blocked
+#
+# The released profile blocks ALL execve, so under it the container cannot exec
+# even its own shell -- that failure-to-start IS the guarantee. For a scripted
+# PASS/FAIL check, prefer ./verify_seccomp.sh.
+#
+# GPU inference experiments (Tables IV-VI, etc.) are separate; see README.md.
+
+services:
+  # Layer-0 enforced: process-spawn syscalls return EPERM at the kernel.
+  confined:
+    image: ubuntu:24.04
+    security_opt:
+      - "seccomp=./seccomp/seccomp_layer0.json"
+    command: ["sh", "-c", "id; cat /etc/hostname"]
+
+  # Control: no Layer-0 profile; the same attempt succeeds.
+  unconfined:
+    image: ubuntu:24.04
+    security_opt:
+      - "seccomp=unconfined"
+    command: ["sh", "-c", "id; cat /etc/hostname"]
